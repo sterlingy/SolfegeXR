@@ -74,3 +74,24 @@ func test_mic_picker_lists_the_demo_singer() -> void:
 	screen.add_child(picker)
 	assert_eq(picker._button.text, "Demo singer")
 	App.use_demo_singer = was
+
+
+func test_a_long_list_scrolls_inside_the_screen() -> void:
+	var names := PackedStringArray()
+	for i in 20:
+		names.append("Microphone %d" % i)
+	var layer := InScreenList.open(anchor, names, 15, func(_i): pass)
+	var sc: ScrollContainer = layer.find_children("*", "ScrollContainer", true, false)[0]
+	var content := (sc.get_child(1) as Control).get_combined_minimum_size().y
+	assert_true(sc.custom_minimum_size.y < content, "list is cut to the room on screen")
+	assert_true(sc.custom_minimum_size.y <= 1000.0 - 180.0, "fits below the button")
+	assert_eq(sc.find_children("*", "DragScroll", true, false).size(), 1, "drag scrolls it")
+
+
+func test_the_mouse_wheel_does_not_close_the_list() -> void:
+	var layer := InScreenList.open(anchor, ["A", "B"], 0, func(_i): pass)
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	ev.pressed = true
+	layer.gui_input.emit(ev)
+	assert_true(InScreenList.is_open(layer))

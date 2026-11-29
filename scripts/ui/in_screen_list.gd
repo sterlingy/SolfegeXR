@@ -8,6 +8,7 @@ extends RefCounted
 ##   _layer = InScreenList.open(button, ["Warm", "Flute"], 0, func(i): ...)
 ## A tap on an item closes the list and calls on_pick(index); a tap anywhere
 ## else just closes it. The returned layer is freed when the list closes.
+## A list taller than the room on screen scrolls (drag, or the mouse wheel).
 
 
 static func open(anchor: Control, items: PackedStringArray, chosen: int, on_pick: Callable,
@@ -18,7 +19,8 @@ static func open(anchor: Control, items: PackedStringArray, chosen: int, on_pick
 	layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	layer.add_to_group(DragScroll.BLOCK_GROUP)   # the page doesn't scroll under the list
 	layer.gui_input.connect(func(ev: InputEvent):
-		if ev is InputEventMouseButton and ev.pressed:
+		# Clicks close it; the mouse wheel doesn't (it scrolls the list).
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 			layer.queue_free())
 	screen.add_child(layer)
 
@@ -30,9 +32,14 @@ static func open(anchor: Control, items: PackedStringArray, chosen: int, on_pick
 	sb.set_corner_radius_all(16)
 	sb.set_content_margin_all(10)
 	panel.add_theme_stylebox_override("panel", sb)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	scroll.add_child(DragScroll.new())
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 6)
-	panel.add_child(list)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
 	# As wide as the button (at least min_width), but never wider than the screen.
 	var width := clampf(maxf(min_width, anchor.size.x), 0.0, screen.size.x - 16.0)
 	for i in items.size():
@@ -53,17 +60,32 @@ static func open(anchor: Control, items: PackedStringArray, chosen: int, on_pick
 		list.add_child(b)
 	layer.add_child(panel)
 
-	# Right-aligned under the anchor, kept inside the screen (above it if
-	# there's no room below).
+	# Right-aligned under the anchor (or above it, if there's more room
+	# there), kept inside the screen; scrolls when the room is too short.
 	var r := anchor.get_global_rect()
 	var origin := screen.get_global_rect().position
+	var below := screen.size.y - (r.end.y - origin.y) - 16.0
+	var above := (r.position.y - origin.y) - 16.0
+	var content := list.get_combined_minimum_size()
+	var frame := 24.0   # panel margins and border
+	var room := maxf(below, above) - frame
+	var h := minf(content.y, maxf(room, 96.0))
+	scroll.custom_minimum_size = Vector2(content.x + (16.0 if h < content.y else 0.0), h)
 	panel.reset_size()
 	var size := panel.get_combined_minimum_size()
 	var x := clampf(r.end.x - size.x - origin.x, 8.0, screen.size.x - size.x - 8.0)
 	var y := r.end.y - origin.y + 8.0
-	if y + size.y > screen.size.y - 8.0:
+	if size.y > below and above > below:
 		y = maxf(8.0, r.position.y - origin.y - 8.0 - size.y)
 	panel.position = Vector2(x, y)
+	# Start with the current choice in view.
+	# (After the next layout pass, which sets how far it can scroll.)
+	if chosen >= 0 and chosen < list.get_child_count() and h < content.y:
+		var target := int(chosen * (96 + 6) - h / 2.0 + 48)
+		var show_choice := func():
+			if is_instance_valid(scroll):
+				scroll.scroll_vertical = target
+		scroll.get_tree().process_frame.connect(show_choice, CONNECT_ONE_SHOT)
 	return layer
 
 

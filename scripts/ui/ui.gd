@@ -13,7 +13,8 @@ const ACCENT := Color("7fd3ff")
 const GOOD := Color("8cf0a6")
 const WARM := Color("ffd27a")
 
-const GUTTER := 40
+const GUTTER := 56                ## page edge to content, each side
+const CARD_SIDE := 56             ## card edge to its buttons, each side
 const BUTTON_H := 120
 
 
@@ -159,6 +160,8 @@ static func card(parent: Control) -> VBoxContainer:
 	sb.bg_color = CARD
 	sb.set_corner_radius_all(28)
 	sb.set_content_margin_all(32)
+	sb.content_margin_left = CARD_SIDE
+	sb.content_margin_right = CARD_SIDE
 	panel.add_theme_stylebox_override("panel", sb)
 	parent.add_child(panel)
 	var col := VBoxContainer.new()

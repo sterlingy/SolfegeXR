@@ -45,6 +45,22 @@ func _ready() -> void:
 	use_demo_singer = false
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval(FileAccess.get_file_as_string("res://web/platform.js"), true)
+		_fit_desktop_browser()
+
+
+## How big the UI is drawn in a desktop browser, relative to phones. The UI is
+## sized for a phone held at arm's length; on a monitor that looks oversized.
+const DESKTOP_UI_SCALE := 0.7
+
+
+## In a desktop browser (mouse, no touch screen) draw everything 30% smaller.
+## Phones, tablets and headsets keep the full size. Like UE's DPI scale: the
+## layout gets more room, and taps still land where they look.
+func _fit_desktop_browser() -> void:
+	if bool(JavaScriptBridge.eval("!!(window.solfegePlatform && window.solfegePlatform.isDesktop())", true)):
+		get_tree().root.content_scale_factor = DESKTOP_UI_SCALE
+		# The page's Manual link (web/page_head.html) is HTML, not part of the app: match it.
+		JavaScriptBridge.eval("var m=document.getElementById('manual-link');if(m)m.style.zoom='%s';" % DESKTOP_UI_SCALE)
 
 
 ## iPhone/iPad (every iOS browser is Safari underneath).

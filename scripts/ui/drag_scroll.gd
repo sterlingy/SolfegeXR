@@ -159,7 +159,8 @@ func _controls_at(p: Vector2, n: Node) -> Array[Control]:
 
 func _blocked() -> bool:
 	for n in get_tree().get_nodes_in_group(BLOCK_GROUP):
-		if n is CanvasItem and (n as CanvasItem).is_visible_in_tree():
+		# A dropdown's own list scrolls; the page under it doesn't.
+		if n is CanvasItem and (n as CanvasItem).is_visible_in_tree() and not n.is_ancestor_of(_scroll):
 			return true
 	return false
 
