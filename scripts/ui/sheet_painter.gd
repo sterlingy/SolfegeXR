@@ -37,6 +37,9 @@ var n: Dictionary = {}           ## Notation.build() result; empty = no score
 var results: Array = []          ## NoteResult per sung note, after an attempt
 var header := ""
 var show_syllables := true
+## Size of the solfège and lyrics under the notes. Doubled in the web
+## version (asked for there; native builds keep the original size for now).
+var text_scale := 2.0 if OS.has_feature("web") else 1.0
 var spb := 0.5                   ## seconds per beat at the practice tempo
 
 var s := 20.0
@@ -104,7 +107,7 @@ func layout(tr: PitchTrace) -> void:
 	_text_font = tr.get_theme_default_font()
 	var lo := minf(n.low_step, step_of_midi(tr.low_midi()))
 	var hi := maxf(n.high_step, step_of_midi(tr.high_midi()))
-	var text_steps := 8.0 if show_syllables else 5.0
+	var text_steps := (8.0 if show_syllables else 5.0) * text_scale
 	var total := (hi - lo) + 4.0 + text_steps + 3.0
 	s = clampf(minf(2.0 * tr.size.y / total, tr.size.x / 26.0), 12.0, 64.0)
 	_set_panel()
@@ -125,7 +128,10 @@ func layout(tr: PitchTrace) -> void:
 	var block := total * s * 0.5
 	_top_step = hi
 	_top_y = maxf(0.0, (tr.size.y - block) * 0.5) + 5.0 * s * 0.5
-	px_per_beat = clampf(tr.size.x * 0.14, 4.0 * s, 9.0 * s)
+	# Bigger words under the notes need the notes further apart, or the
+	# syllables run into each other.
+	var spread := 1.0 + (text_scale - 1.0) * 0.6
+	px_per_beat = clampf(tr.size.x * 0.14 * spread, 4.0 * s * spread, 9.0 * s * spread)
 
 
 func _set_panel() -> void:
@@ -138,8 +144,8 @@ func _has_time() -> bool:
 
 
 func _text_rows() -> Array:
-	var under := y_of_step(mini(n.bottom_step, n.low_step) - 2) + s * 1.3
-	var row := s * 1.45
+	var under := y_of_step(mini(n.bottom_step, n.low_step) - 2) + s * 1.3 * text_scale
+	var row := s * 1.45 * text_scale
 	return [under, under + row] if show_syllables else [-1.0, under]
 
 
@@ -169,7 +175,7 @@ func draw_music(tr: PitchTrace) -> void:
 		heads.append(Vector2(x0 + s * 0.7, y_of_step(ev.step)) if ev.midi >= 0 else Vector2(x0, NAN))
 
 	var rows := _text_rows()
-	var text_size := int(clampf(s * 0.95, 18.0, 40.0))
+	var text_size := int(clampf(s * 0.95, 18.0, 40.0) * text_scale)
 	var beams := {}
 	for i in events.size():
 		var ev: Dictionary = events[i]

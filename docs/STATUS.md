@@ -43,8 +43,10 @@ Last updated 24 November 2026. The full history is in `git log`.
 
 ## To do
 
-- **Settings button on every screen**, so the learner can reach Settings from anywhere, not only from home.
+- **Settings gear on every screen.** A gear icon button, the same on every screen, practice and whole-song runs included, so the learner can reach Settings from anywhere. On the home screen the gear takes the Settings button's place.
+- **Home screen: swap Manual and Settings** in the top row, so it reads Progress, Free sing, Manual, then Settings (as the gear).
 - **Lyrics on/off switch.** One remembered switch for everything: a "Lyrics" button in the practice controls row plus a matching Settings switch. It covers the words above the trace, under the note bars and under the sheet music notes, in phrase drills and whole-song runs.
+- **Bigger words under the notes in the sheet music view on native builds.** Done on the web: the solfège and lyrics there are twice the old size, with the notes spaced further apart so the words don't collide (`SheetPainter.text_scale`). Android and desktop builds keep the original size until this is applied there too.
 - **Level meter in the microphone button.** A live input level from the chosen microphone inside the button, so the learner can see sound is coming in.
 
 ## Needs a person
