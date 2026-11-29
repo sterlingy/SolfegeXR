@@ -289,9 +289,9 @@ func _on_phase(phase: PracticeSession.Phase) -> void:
 		P.COUNT_IN:
 			_countdown = 0
 			_show_countdown()
-			if _exercise().mode == Exercise.Mode.NOTES:
-				# The notes scroll in toward the line during the countdown.
-				_trace.set_targets(_session.targets, App.pitch_source().now() + _session.count_in_left() + _session.audio_lead)
+			# What to sing (notes, siren or slide) scrolls in toward the line
+			# during the countdown.
+			_trace.set_targets(_session.targets, App.pitch_source().now() + _session.count_in_left() + _session.audio_lead)
 		P.SING:
 			_status.text = {Exercise.Mode.SIREN: "Slide up and down!", Exercise.Mode.SLIDE_TO: "Slide to the note, then hold it!",
 				Exercise.Mode.FOLLOW: "Follow the slide!"}.get(_exercise().mode, "Sing!")
@@ -304,11 +304,8 @@ func _on_phase(phase: PracticeSession.Phase) -> void:
 					fake.follow(_session.targets, _session.sing_origin_source)
 
 
-## "3… 2… 1…" before the first note (melodies); a short "Your turn" otherwise.
+## "Sing in 4… 3… 2… 1…" before the first note, for every exercise.
 func _show_countdown() -> void:
-	if _exercise().mode != Exercise.Mode.NOTES:
-		_status.text = "Your turn…"
-		return
 	var n := maxi(1, ceili(_session.count_in_left() - 0.001))
 	if n != _countdown:
 		_countdown = n

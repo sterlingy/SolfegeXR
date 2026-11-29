@@ -161,11 +161,12 @@ func test_headphones_keep_drone_and_guide() -> void:
 	fake.free()
 
 
-func test_melody_has_a_three_second_countdown() -> void:
+func test_every_exercise_counts_down_four_seconds() -> void:
 	var profile := LearnerProfile.new()
-	var ex := Curriculum.exercises_for(Skills.Id.STEPS, 0)[0]
-	var s := PracticeSession.new(ex, profile, 1.0)
-	assert_near(s.count_in_seconds(), 3.0, 0.001)
+	for skill in [Skills.Id.STEPS, Skills.Id.PITCH_MATCH]:
+		var ex := Curriculum.exercises_for(skill, 0)[0]
+		var s := PracticeSession.new(ex, profile, 1.0)
+		assert_near(s.count_in_seconds(), 4.0, 0.001, Skills.display_name(skill))
 
 
 func test_metronome_ticks_on_the_beat_through_the_countdown_and_song() -> void:
@@ -189,8 +190,8 @@ func test_metronome_ticks_on_the_beat_through_the_countdown_and_song() -> void:
 		if v.kind == SynthEngine.Kind.CLICK:
 			ticks.append(v.start / engine.rate - downbeat)
 	var beat := s.beat_seconds()
-	assert_true(ticks.size() >= int(3.0 / beat) + int(s.length_seconds() / beat) - 1, "ticks: %d" % ticks.size())
-	assert_true(ticks.min() >= -3.0, "starts inside the countdown")
+	assert_true(ticks.size() >= int(s.count_in_seconds() / beat) + int(s.length_seconds() / beat) - 1, "ticks: %d" % ticks.size())
+	assert_true(ticks.min() >= -s.count_in_seconds(), "starts inside the countdown")
 	assert_true(ticks.max() < s.length_seconds(), "stops at the end")
 	for t in ticks:
 		var off := fposmod(t, beat)

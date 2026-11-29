@@ -12,8 +12,7 @@ signal finished(results: Array[NoteResult])
 
 enum Phase { IDLE, CADENCE, LISTEN, COUNT_IN, SING, RESULT }
 
-const COUNT_IN_SECONDS := 1.2   ## sirens and slides
-const COUNTDOWN_SECONDS := 3.0  ## before the first note of a melody: "3, 2, 1"
+const COUNTDOWN_SECONDS := 4.0  ## before the first note of every exercise: "4, 3, 2, 1"
 const TAIL_SECONDS := 0.4
 
 var exercise: Exercise
@@ -121,9 +120,9 @@ func stop() -> void:
 	phase = Phase.IDLE
 
 
-## Melodies get a 3-second countdown; sirens and slides a short pause.
+## Every exercise counts down 4 seconds to its first note.
 func count_in_seconds() -> float:
-	return COUNTDOWN_SECONDS if exercise.mode == Exercise.Mode.NOTES else COUNT_IN_SECONDS
+	return COUNTDOWN_SECONDS
 
 
 ## Seconds left before the first note (during COUNT_IN), else 0.
