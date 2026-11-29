@@ -31,12 +31,19 @@ Last updated 24 November 2026. The full history is in `git log`.
 | Ensemble stages (guide, fading guide, other parts) | Basic version done; needs headphones |
 | Web synth (AudioWorklet), web mic (AudioWorklet YIN) | Done |
 | Mic picker, silent-mic warning, no speaker bleed without headphones | Done |
-| Installable app (PWA) with update prompt | Done (placeholder icon) |
+| Installable app (PWA) with update prompt | Done; icon "Do re mi" (`icons/icon_source.svg`, rendered by `tools/make_icon.gd`) |
 | Timing check | Done; real device numbers not measured yet |
+| Sound in sync with the scrolling bars (output latency compensated) | Done; checked by ear on phone, web and WebAR |
+| Smoothed voice line ("Smooth my voice line" in Settings, on by default) | Done; checked with a real voice |
+| Drag anywhere to scroll, including on buttons (touch, mouse, XR pointer) | Done; checked in a desktop browser, not yet on a phone or the Aura |
 | User manual, privacy page | Done (`/manual/`, `/privacy/`) |
 | C++ detector as WebAssembly | Done: the web build runs `web/yin.wasm`, with the JS detector as fallback (`?detector=js`); matches JS exactly (`node tests/wasm_parity.mjs`) |
 | XR: app panel, hand-sign window, movable windows, recenter | Done (web); every button responds to an XR tap (checked in the desktop preview) |
 | XR: manual and privacy in their own window | Done |
+
+## To do
+
+- **Settings button on every screen**, so the learner can reach Settings from anywhere, not only from home.
 
 ## Needs a person
 
@@ -45,7 +52,6 @@ Last updated 24 November 2026. The full history is in `git log`.
 - **iPhone test; Timing check on real phones** (Settings → Check timing).
 - **Approvals:**
   - a way to install on the phone
-- **Decisions:** branding and icon (the app name, Solfège Master XR, is decided; the icon replaces the placeholder); stable hosting address and tester login.
 
 ## Known limits
 

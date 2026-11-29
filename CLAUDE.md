@@ -68,4 +68,4 @@ Guardrails: phone-first portrait touch UI everywhere; early throwaway native And
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (how it fits together, how to add things) · [docs/STATUS.md](docs/STATUS.md) (what's done and verified, what needs a person) · [docs/HOSTING.md](docs/HOSTING.md) · [docs/SONGS.md](docs/SONGS.md) · user manual and privacy page in `site/`.
 
 ## Open questions
-Branding and icon · lyric versions for songs 1–10 · ensemble stage details · which ChordMasterXR code seeds the shared addon · mastery thresholds.
+Lyric versions for songs 1–10 · ensemble stage details · which ChordMasterXR code seeds the shared addon · mastery thresholds.

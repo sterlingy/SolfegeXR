@@ -12,6 +12,7 @@ signal state_changed(state: State, message: String)
 enum State { IDLE, STARTING, RUNNING, ERROR }
 
 var state: State = State.IDLE
+var error_message := ""     ## why it's in ERROR
 
 
 @abstract func start() -> void
@@ -37,6 +38,17 @@ func current_device() -> String:
 	return ""
 
 
+## Ask the platform for the input list again (it can change: plugged in,
+## permission granted). Cheap; the picker calls it every couple of seconds.
+func refresh_devices() -> void:
+	pass
+
+
+## Why the mic couldn't start (permission refused, no device...), or "".
+func mic_error() -> String:
+	return error_message if state == State.ERROR else ""
+
+
 ## Switch input device ("" = platform default). Restarts if running.
 func select_device(_id: String) -> void:
 	pass
@@ -51,4 +63,5 @@ func _set_state(s: State, message := "") -> void:
 	if s == state and message == "":
 		return
 	state = s
+	error_message = message if s == State.ERROR else ""
 	state_changed.emit(s, message)

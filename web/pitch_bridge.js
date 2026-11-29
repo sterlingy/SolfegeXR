@@ -161,9 +161,11 @@
     try {
       const all = await navigator.mediaDevices.enumerateDevices();
       const list = [];
+      // Before the page may use the mic, browsers hide the names (and often
+      // the ids), so there's nothing worth listing yet.
       all.forEach(function (d) {
-        if (d.kind !== "audioinput" || d.deviceId === "default" || d.deviceId === "communications") return;
-        list.push({ id: d.deviceId, label: d.label || "Microphone " + (list.length + 1) });
+        if (d.kind !== "audioinput" || !d.label || d.deviceId === "communications") return;
+        list.push({ id: d.deviceId, label: d.label });
       });
       S.devicesJson = JSON.stringify(list);
     } catch (e) {
@@ -173,6 +175,9 @@
   if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
     navigator.mediaDevices.addEventListener("devicechange", function () { S.refreshDevices(); });
   }
+  // Mic already allowed on an earlier visit: the names are available now,
+  // before anything has been sung.
+  if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) S.refreshDevices();
 
   // Sawtooth through a lowpass, gliding up and down a few semitones, with vibrato.
   S._testTone = function (hz) {

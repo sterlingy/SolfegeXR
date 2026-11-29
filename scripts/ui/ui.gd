@@ -60,6 +60,26 @@ static func page(screen: Control, scroll := true) -> VBoxContainer:
 	return col
 
 
+## A button that opens an InScreenList: card-coloured, with the dropdown arrow
+## on the right. large: full-width and Settings-sized, text on the left.
+static func dropdown_button(large := false) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(0, BUTTON_H if large else 80)
+	b.add_theme_font_size_override("font_size", 40 if large else 34)
+	if large:
+		# Full width: long names (microphones) shorten with "…" instead of
+		# widening the page. (Small ones size to their text.)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_style_button(b, CARD_HI, false)
+	# The theme's dropdown arrow (the web font has no ▾ character).
+	b.icon = ThemeDB.get_default_theme().get_icon("arrow", "OptionButton")
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	b.add_theme_constant_override("h_separation", 14)
+	return b
+
+
 static func back_button(parent: Control, text := "‹ Back") -> Button:
 	var b := flat_button(text, func(): App.back())
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT

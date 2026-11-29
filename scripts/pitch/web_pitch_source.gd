@@ -63,6 +63,17 @@ func devices() -> Array:
 	return parsed if parsed is Array else []
 
 
+func refresh_devices() -> void:
+	if _js:
+		_js.refreshDevices()
+
+
+func mic_error() -> String:
+	if _js and str(_js.state) == "error":
+		return str(_js.error)
+	return ""
+
+
 func current_device() -> String:
 	return str(_js.currentDeviceId) if _js else ""
 
