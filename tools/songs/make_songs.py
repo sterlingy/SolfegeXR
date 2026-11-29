@@ -2,7 +2,10 @@
 
 Melodies are written in a compact notation below, transcribed from memory of
 the public-domain tunes. They NEED CHECKING in MuseScore (see `confidence`).
-No lyrics yet: lyric versions are still being chosen.
+Lyrics (optional, `lyrics=[verse1, verse2, ...]`) go on the first part. Each
+verse is one token per sounding note of that part, in order (rests and tied
+continuations don't count): a syllable, "word-" for a syllable followed by more
+of the same word, or "_" for a note that holds the previous syllable (slur).
 
 Notation, space-separated tokens ("|" bar lines are checked, not required):
     <pitch><dur>[.][~][,]
@@ -121,6 +124,12 @@ SONGS.append(dict(
     ]))
 
 
+# The refrain, printed once and sung after every verse.
+GOD_REST_REFRAIN = """O _ |
+        ti- dings of | com- _ fort and | joy, com- fort and | joy; O _ |
+        ti- _ dings of | com- _ fort and | joy. |"""
+
+
 # Traditional English carol (public domain), the usual "London" tune. Listed
 # before Carol of the Bells, which stays the finale (and keeps its id).
 SONGS.insert(len(SONGS) - 1, dict(
@@ -129,6 +138,24 @@ SONGS.insert(len(SONGS) - 1, dict(
     note="E minor; a second minor-key song. All four voices read from the Open Hymnal 2006 score "
          "(Stainer's 1918 setting, public domain). The second \"comfort and joy;\" ends on A as printed; "
          "the familiar tune sings a low D there.",
+    lyrics=[GOD_REST + GOD_REST_REFRAIN for GOD_REST in (
+        # Verses 1-5 as printed under the notes (Words: Traditional English).
+        """God | rest ye mer- ry, | gen- tle- men, let | no- thing you dis- | may, Re- |
+        mem- ber Christ our | Sa- _ vior was | born on Christ- mas | Day; To |
+        save us all from | Sa- tan's pow'r when | we were gone a- | stray. """,
+        """In | Beth- le- hem, in | Is- ra- el, this | bless- èd Babe was | born, And |
+        laid with- in a | man- _ ger up- | on this bless- èd | morn; The |
+        which His mo- ther | Ma- _ ry did | no- thing take in | scorn. """,
+        """From | God our heav'n- ly | Fa- _ ther a | bless- èd an- gel | came; And |
+        un- to cer- tain | shep- _ herds brought | ti- dings of the | same; How |
+        that in Beth- le- | hem was born the | Son of God by | name. """,
+        """"Fear | not, then," said the | an- _ gel, "Let | no- thing you a- | fright This |
+        day is born a | Sa- _ vior of | a pure Vir- gin | bright, To |
+        free all those who | trust in Him from | Sa- tan's pow'r and | might." """,
+        """The | shep- herds at those | ti- _ dings re- | jo- iced much in | mind, And |
+        left their flocks a- | feed- _ ing in | tem- pest, storm and | wind, And |
+        went to Beth- l'em | straight- aw- ay this | bless- èd Babe to | find. """,
+    )],
     parts=[
         ("Soprano", """
         E4 | E4 B4 B4 A4 | G4 F#4 E4 D4 | E4 F#4 G4 A4 | B4h., E4 |
@@ -144,7 +171,7 @@ SONGS.insert(len(SONGS) - 1, dict(
         G4h G4 G4 | G4 F#4 E4 D#4 | E4h. |"""),
         ("Tenor", """
         E3 | G3 E3 F#3 B3 | B3 B3 G3 G3 | G3 B3 B3 E3 | F#3h., E3 |
-        G3 E3 F#3 B3 | B3h G3 G3 | G3 B3 B3 E3 | F#3h rq G3 |
+        G3 E3 F#3 B3 | B3h G3 G3 | G3 B3 B3 E3 | F#3h rq G#3 |
         A3 A3 G3 G3 | G3 G3 G3 F#3 | G3 G3 A3 D4 | D4 C4, B3 A3 |
         G3h G3 G3 | D4 C4 B3 B3 | G3h, G3e G3e G3 | F#3 A3, D4 C4 |
         B3 G3 D4 C4 | D4 C4 B3 B3 | G3h. |"""),
@@ -198,7 +225,8 @@ def to_measures(notes, measure_div, pickup_div):
         first = True
         while remaining > 0:
             take = min(remaining, room)
-            piece = dict(pitch=n["pitch"], dur=take, tie_stop=not first and n["pitch"] != "r",
+            piece = dict(pitch=n["pitch"], dur=take, lyrics=n.get("lyrics") if first else None,
+                         tie_stop=not first and n["pitch"] != "r",
                          tie_start=(remaining > take or n["tie"]) and n["pitch"] != "r",
                          breath=n["breath"] and remaining == take)
             cur.append(piece)
@@ -240,7 +268,34 @@ def pitch_xml(p):
     return s + "<octave>%s</octave></pitch>" % rest
 
 
-def note_xml(n, dur, tie_start, tie_stop, breath):
+def lyric_xml(lyrics):
+    """lyrics: [(verse number, syllabic, text)] -> MusicXML <lyric> elements."""
+    out = ""
+    for num, syl, text in lyrics or []:
+        text = text.replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;")
+        out += '<lyric number="%d"><syllabic>%s</syllabic><text>%s</text></lyric>' % (num, syl, text)
+    return out
+
+
+def assign_lyrics(notes, verses, where):
+    """Attach each verse's syllables to the sounding notes (see the module doc)."""
+    sounding = [n for n in notes if n["pitch"] != "r" and not n.get("cont")]
+    for vi, verse in enumerate(verses):
+        toks = [t for t in verse.split() if t != "|"]
+        if len(toks) != len(sounding):
+            raise ValueError("%s verse %d: %d syllables for %d notes" % (where, vi + 1, len(toks), len(sounding)))
+        in_word = False
+        for n, t in zip(sounding, toks):
+            if t == "_":
+                continue
+            more = t.endswith("-")
+            text = t[:-1] if more else t
+            syl = ("middle" if more else "end") if in_word else ("begin" if more else "single")
+            in_word = more
+            n.setdefault("lyrics", []).append((vi + 1, syl, text))
+
+
+def note_xml(n, dur, tie_start, tie_stop, breath, lyrics=None):
     x = "<note>"
     x += "<rest/>" if n["pitch"] == "r" else pitch_xml(n["pitch"])
     x += "<duration>%d</duration>" % dur
@@ -260,7 +315,7 @@ def note_xml(n, dur, tie_start, tie_stop, breath):
         if breath:
             x += "<articulations><breath-mark/></articulations>"
         x += "</notations>"
-    return x + "</note>"
+    return x + lyric_xml(lyrics) + "</note>"
 
 
 def song_xml(s):
@@ -281,7 +336,13 @@ def song_xml(s):
     out.append("</part-list>")
     lengths = []
     for i, (name, text) in enumerate(s["parts"]):
-        measures = to_measures(parse_notes(text, measure_div, pickup_div, s["id"] + "/" + name), measure_div, pickup_div)
+        notes = parse_notes(text, measure_div, pickup_div, s["id"] + "/" + name)
+        # A note tied from the previous one continues it: no syllable of its own.
+        for a, b in zip(notes, notes[1:]):
+            b["cont"] = a["tie"] and a["pitch"] == b["pitch"]
+        if i == 0 and s.get("lyrics"):
+            assign_lyrics(notes, s["lyrics"], s["id"])
+        measures = to_measures(notes, measure_div, pickup_div)
         lengths.append(sum(n["dur"] for m in measures for n in m))
         out.append('<part id="P%d">' % (i + 1))
         for mi, m in enumerate(measures):
@@ -304,7 +365,8 @@ def song_xml(s):
                     out.append(note_xml(n, d,
                                         tie_start=(n["tie_start"] or not last) and n["pitch"] != "r",
                                         tie_stop=(n["tie_stop"] or pi > 0) and n["pitch"] != "r",
-                                        breath=n["breath"] and last))
+                                        breath=n["breath"] and last,
+                                        lyrics=n.get("lyrics") if pi == 0 else None))
             out.append("</measure>")
         out.append("</part>")
     out.append("</score-partwise>")

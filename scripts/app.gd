@@ -59,8 +59,6 @@ const DESKTOP_UI_SCALE := 0.7
 func _fit_desktop_browser() -> void:
 	if bool(JavaScriptBridge.eval("!!(window.solfegePlatform && window.solfegePlatform.isDesktop())", true)):
 		get_tree().root.content_scale_factor = DESKTOP_UI_SCALE
-		# The page's Manual link (web/page_head.html) is HTML, not part of the app: match it.
-		JavaScriptBridge.eval("var m=document.getElementById('manual-link');if(m)m.style.zoom='%s';" % DESKTOP_UI_SCALE)
 
 
 ## iPhone/iPad (every iOS browser is Safari underneath).
@@ -178,18 +176,6 @@ func go(screen: String, args := {}, remember := true) -> void:
 	root.add_child(_screen)
 	if _screen.has_method("setup"):
 		_screen.setup(args)
-	_show_manual_link(screen in MANUAL_LINK_SCREENS)
-
-
-## Screens that show the web page's "Manual" link (web/page_head.html) in the
-## top-right corner. Elsewhere that corner belongs to the screen (the practice
-## screen's sound picker, song titles); Settings has its own User manual button.
-const MANUAL_LINK_SCREENS := ["home", "onboarding"]
-
-
-func _show_manual_link(on: bool) -> void:
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval("var m=document.getElementById('manual-link');if(m)m.style.display='%s';" % ("" if on else "none"))
 
 
 func back() -> void:

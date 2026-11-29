@@ -67,6 +67,9 @@ static func parse(bytes: PackedByteArray) -> Song:
 	var pending_part_id := ""
 	var tempo_set := false
 	var in_part := false
+	# Only the first verse is read: with several verses, a note the first one
+	# holds over (a slur) may carry another verse's syllable.
+	var first_verse := true
 
 	while p.read() == OK:
 		var type := p.get_node_type()
@@ -87,6 +90,8 @@ static func parse(bytes: PackedByteArray) -> Song:
 					note = {chord = false, rest = false, step = "", alter = 0.0, octave = 4,
 						duration = 0.0, voice = "1", staff = "1", tie_start = false,
 						tie_stop = false, lyric = "", syllabic = "", breath = false, grace = false}
+				"lyric":
+					first_verse = p.get_named_attribute_value_safe("number") in ["", "1"]
 				"chord":
 					note.chord = true
 				"rest":
@@ -175,10 +180,10 @@ static func parse(bytes: PackedByteArray) -> Song:
 					if parent == "note":
 						note.staff = text
 				"text":
-					if parent == "lyric" and not note.is_empty() and note.lyric == "":
+					if parent == "lyric" and first_verse and not note.is_empty() and note.lyric == "":
 						note.lyric = text
 				"syllabic":
-					if parent == "lyric" and not note.is_empty() and note.syllabic == "":
+					if parent == "lyric" and first_verse and not note.is_empty() and note.syllabic == "":
 						note.syllabic = text
 	share_lyrics(song)
 	return song

@@ -13,8 +13,10 @@ const ACCENT := Color("7fd3ff")
 const GOOD := Color("8cf0a6")
 const WARM := Color("ffd27a")
 
-const GUTTER := 56                ## page edge to content, each side
-const CARD_SIDE := 56             ## card edge to its buttons, each side
+## Side padding, the same everywhere so buttons line up: page edge to its
+## buttons and cards, and a card's edge to the buttons inside it.
+const GUTTER := 80
+const CARD_SIDE := 80
 const BUTTON_H := 120
 
 

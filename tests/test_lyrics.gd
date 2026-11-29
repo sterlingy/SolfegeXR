@@ -48,3 +48,34 @@ func test_songs_without_lyrics_unchanged() -> void:
 	assert_false(a.has_lyrics())
 	var c := CourseBuilder.build(a, LearnerProfile.new())
 	assert_eq(c.steps[-1].lyrics, "")
+
+
+## God Rest Ye: words from the Open Hymnal scan, notes and key as printed.
+func test_god_rest_ye_sings_the_first_verse_as_printed() -> void:
+	var song := MusicXmlReader.load_file("res://songs/12_god_rest_you_merry.musicxml")
+	assert_eq(song.key_fifths, 1, "one sharp, as printed")
+	assert_eq(song.key_mode, "minor")
+	var a := SongAnalyzer.analyze(song)
+	var words := a.lyric_line(0, a.notes.size() - 1)
+	assert_true(words.begins_with("God rest ye merry, gentlemen, let nothing you dismay,"), words)
+	assert_true(words.contains("Remember Christ our Savior was born on Christmas Day;"), words)
+	assert_true(words.ends_with("O tidings of comfort and joy."), words)
+	assert_false(words.contains("Bethlehem"), "only verse 1 is read, even on slurred notes")
+
+
+func test_god_rest_ye_lower_voices_share_the_words() -> void:
+	var song := MusicXmlReader.load_file("res://songs/12_god_rest_you_merry.musicxml")
+	var bass := SongAnalyzer.analyze(song, song.part_named("Bass"))
+	assert_true(bass.lyric_line(0, bass.notes.size() - 1).begins_with("God rest ye merry"))
+
+
+func test_god_rest_ye_tenor_has_the_printed_g_sharp() -> void:
+	# Line 3's pickup ("To") is an E major chord: the tenor sings G sharp.
+	var tenor := MusicXmlReader.load_file("res://songs/12_god_rest_you_merry.musicxml").part_named("Tenor")
+	var to: Song.Note = null
+	for n in tenor.notes:
+		if not n.is_rest() and is_equal_approx(n.start, 32.0):
+			to = n
+	assert_true(to != null, "a tenor note on beat 32")
+	if to:
+		assert_eq(to.midi, 56, "G#3")

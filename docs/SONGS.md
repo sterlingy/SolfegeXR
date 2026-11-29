@@ -18,7 +18,7 @@ None of the files have lyrics yet; those wait until you've chosen lyric versions
 | 8 | Take Me Out to the Ball Game | C major | **low** | second half ("Let me root, root, root" onward) |
 | 9 | Shenandoah | D major | **low** | whole tune |
 | 10 | Danny Boy | C major | **low** | whole tune, especially the high section |
-| 12 | God Rest You Merry, Gentlemen | E minor | high | All four voices (soprano, alto, tenor, bass) read from the Open Hymnal score (Stainer, 1918, public domain), tempo 160 as printed. The second "comfort and joy;" ends on A as printed (the familiar tune sings D). Listed before Carol, which stays the finale |
+| 12 | God Rest You Merry, Gentlemen | E minor | high | All four voices (soprano, alto, tenor, bass) read from the Open Hymnal score (Stainer, 1918, public domain), tempo 160 as printed. The second "comfort and joy;" ends on A as printed (the familiar tune sings D). Words: verses 1–5 as printed under the notes, each with the refrain (the app sings verse 1); verses 6–8 are printed as text below the score and aren't fitted to notes. Checked against the scan note by note on 2026-11-29: the tenor's pickup to line 3 ("To") is G♯, as printed. Listed before Carol, which stays the finale |
 | 11 | Shchedryk (Carol of the Bells), layered | G minor | arrangement | Original 4-part layering on the public-domain folk ostinato. **Not** Leontovych's 1916 score; that needs a score source, e.g. a public-domain edition on IMSLP. |
 
 Regenerate after editing the source:

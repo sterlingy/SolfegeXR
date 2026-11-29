@@ -7,8 +7,8 @@ func setup(_args: Dictionary) -> void:
 	var p := App.profile
 	UI.title(col, "Ready to sing?")
 	var r := UI.row(col)
-	for item in [["Progress", "progress"], ["Free sing", "free_sing"], ["Settings", "settings"]]:
-		var b := UI.button(r, item[0], func(): App.go(item[1]))
+	for item in [["Progress", "progress"], ["Free sing", "free_sing"], ["Settings", "settings"], ["Manual", ""]]:
+		var b := UI.button(r, item[0], func(): App.open_manual() if item[1] == "" else App.go(item[1]))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 36)
 	_xr_button = UI.button(col, "", _on_xr, true)

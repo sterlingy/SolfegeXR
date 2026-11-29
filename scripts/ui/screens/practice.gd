@@ -16,6 +16,7 @@ var _heading: Label
 var _prompt: Label
 var _status: Label
 var _lyrics: Label
+const MAX_CAPTION_CHARS := 90   ## about two lines; longer lyrics stay under the notes
 var _trace: PitchTrace
 var _result: Label
 var _start_button: Button
@@ -186,8 +187,11 @@ func _load_exercise() -> void:
 	App.profile.apply_to_key(e.key)
 	_heading.text = e.title
 	_prompt.text = e.prompt
-	_lyrics.text = "“%s”" % e.lyrics if e.lyrics != "" else ""
-	_lyrics.visible = e.lyrics != ""
+	# A phrase's words go above the trace. A whole song's would fill the
+	# screen, so long runs show their words only under the notes.
+	var show_words := e.lyrics != "" and e.lyrics.length() <= MAX_CAPTION_CHARS
+	_lyrics.text = "“%s”" % e.lyrics if show_words else ""
+	_lyrics.visible = show_words
 	_status.text = "%d of %d" % [_index + 1, _exercises.size()]
 	_result.text = ""
 	_start_button.text = "Start"

@@ -26,7 +26,7 @@ Last updated 24 November 2026. The full history is in `git log`.
 | Song import (MusicXML, MIDI), song courses | Done |
 | Choosing your part (voice) in a song: every voice of a score, including two-staff SATB, with the closest one marked | Done; God Rest Ye has S, A, T, B from the scan. Checked in desktop screenshots, not on a phone |
 | Playback sounds: Warm, Flute, Choir (ooh), Soft organ, picked in Settings or at the top right of any exercise | Done; web and desktop render the same samples (`node tests/synth_parity.mjs`). Not yet heard on a phone |
-| Lyrics display | Done; no built-in songs have lyrics yet |
+| Lyrics display | Done; God Rest Ye has its words (verses 1–5 from the Open Hymnal scan; the app shows verse 1). Other built-in songs wait on lyric choices. A whole-song run shows its words under the notes only |
 | Backing track (chords follow the melody) | Done; needs headphones |
 | Ensemble stages (guide, fading guide, other parts) | Basic version done; needs headphones |
 | Web synth (AudioWorklet), web mic (AudioWorklet YIN) | Done |
@@ -44,6 +44,8 @@ Last updated 24 November 2026. The full history is in `git log`.
 ## To do
 
 - **Settings button on every screen**, so the learner can reach Settings from anywhere, not only from home.
+- **Lyrics on/off switch.** One remembered switch for everything: a "Lyrics" button in the practice controls row plus a matching Settings switch. It covers the words above the trace, under the note bars and under the sheet music notes, in phrase drills and whole-song runs.
+- **Level meter in the microphone button.** A live input level from the chosen microphone inside the button, so the learner can see sound is coming in.
 
 ## Needs a person
 
